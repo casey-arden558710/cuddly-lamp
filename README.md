@@ -27,3 +27,12 @@ Build a terminal prototype that stores habits and daily entries in a local JSON 
 ## Contributing
 
 Open an issue to suggest a feature or discuss the first implementation.
+
+## Fleet worker
+
+The fleet workflow runs one Linux VM with separate agents for Runners and Maestro.
+Repository concurrency allows one active VM and one queued replacement. Scheduled
+starts run at minute 53 of each hour, UTC.
+
+See the [fleet operating guide](docs/fleet-machine.md) for health checks, replacement
+behavior, and instructions for stopping the worker.
