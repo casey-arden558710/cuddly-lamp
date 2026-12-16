@@ -36,5 +36,20 @@ jobs:
         run: |
           python3 scripts/run_dual.py --check
           echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Prepare fleet networking images
+        timeout-minutes: 5
+        run: |
+          docker pull caddy:2
+          docker pull cloudflare/cloudflared:latest
       - name: Run both fleet agents on this machine
-        run: python3 -u scripts/run_dual.py
+        run: |
+          (
+            sleep 60
+            docker ps -a --filter label=io.runners.component=router --format '{{.Names}} {{.Status}}'
+            for router in $(docker ps -aq --filter label=io.runners.component=router); do
+              docker logs --tail 20 "$router"
+            done
+          ) &
+          diagnostics_pid=$!
+          trap 'kill "$diagnostics_pid" 2>/dev/null || true' EXIT
+          python3 -u scripts/run_dual.py
