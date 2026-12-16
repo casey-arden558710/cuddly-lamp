@@ -39,6 +39,8 @@ jobs:
       - name: Prepare fleet networking images
         timeout-minutes: 5
         run: |
+          # This disposable VM uses only public images and needs no registry login.
+          docker logout
           docker pull caddy:2
           docker pull cloudflare/cloudflared:latest
       - name: Run both fleet agents on this machine
